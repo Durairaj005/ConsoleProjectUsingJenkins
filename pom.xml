@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    =========================================================
+    FILE: pom.xml
+    PURPOSE: Maven Project Object Model
+    AUTHOR: Student Result Management System
+    =========================================================
+    This file is the HEART of your Maven project.
+    Jenkins reads this file to know how to compile, test,
+    and package your application automatically.
+    =========================================================
+-->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!--
+        MODEL VERSION
+        Always "4.0.0" for Maven 2 and Maven 3 projects.
+        This tells Maven which XML format/schema this file follows.
+        NEVER change this. If removed → Maven will refuse to parse this file.
+        Interview Q: "What is modelVersion in pom.xml?"
+        Answer: It specifies the version of the POM model structure,
+                always 4.0.0 for current Maven versions.
+    -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        GROUP ID
+        Think of this like your company/organization's package name.
+        Convention: reverse domain name (like Java package naming)
+        Example: com.google, org.apache, com.studentresult
+        Used by Maven to organize artifacts in repositories.
+        If removed → Maven will fail with "groupId is missing" error.
+        Interview Q: "What is groupId?"
+        Answer: It uniquely identifies your project's group/organization.
+                Combined with artifactId and version → globally unique artifact.
+    -->
+    <groupId>com.studentresult</groupId>
+
+    <!--
+        ARTIFACT ID
+        The name of your specific project/module.
+        This becomes the name of your JAR file: student-result-cicd-1.0.jar
+        If removed → Maven will fail with "artifactId is missing" error.
+        Interview Q: "What is artifactId?"
+        Answer: The unique name for this specific project within the group.
+    -->
+    <artifactId>student-result-cicd</artifactId>
+
+    <!--
+        VERSION
+        Semantic Versioning: MAJOR.MINOR.PATCH
+        1.0.0 → First stable release
+        1.0.1 → Bug fix
+        1.1.0 → New feature (backward compatible)
+        2.0.0 → Breaking change
+        "-SNAPSHOT" means: "This is still in development, not a final release"
+        SNAPSHOT versions can be overwritten in Maven repos. Release versions cannot.
+        Interview Q: "What is SNAPSHOT in Maven?"
+        Answer: SNAPSHOT indicates a development version that is still being
+                changed. Maven always downloads the latest SNAPSHOT from repo.
+                Release versions (without SNAPSHOT) are immutable.
+    -->
+    <version>1.0-SNAPSHOT</version>
+
+    <!--
+        PACKAGING
+        Tells Maven what type of output to produce.
+        Options: jar (default), war (web app), pom (parent pom), ear
+        "jar" = Java ARchive (a .jar file with all compiled classes)
+        This is what Docker will use to run our application.
+        If removed → Maven defaults to "jar" anyway, but explicit is better.
+        Interview Q: "What does <packaging>jar</packaging> mean?"
+        Answer: Instructs Maven to produce a JAR file during the package phase.
+    -->
+    <packaging>jar</packaging>
+
+    <!--
+        PROJECT METADATA
+        Human-readable information about the project.
+        Used in Maven reports and repository browsers like Nexus.
+        Not required for compilation but shows professionalism.
+    -->
+    <name>Student Result Management System</name>
+    <description>
+        A complete CI/CD demonstration project implementing student result
+        management with automated Jenkins pipeline, JUnit testing, and
+        Docker containerization.
+    </description>
+
+    <!--
+        =========================================================
+        PROPERTIES SECTION
+        =========================================================
+        Define reusable variables here.
+        Use them with ${property.name} syntax anywhere in pom.xml.
+        Benefit: Change Java version in ONE place → affects everywhere.
+        Interview Q: "What are Maven properties?"
+        Answer: Key-value pairs that act as variables within pom.xml,
+                promoting DRY (Don't Repeat Yourself) principle.
+    -->
+    <properties>
+        <!--
+            Java Version Configuration
+            maven.compiler.source → Java version of your SOURCE code
+            maven.compiler.target → Java version of compiled .class files
+            Both should match. Here we use Java 17 (LTS version).
+            If removed → Maven defaults to Java 5 (!) causing compilation errors
+                         with modern Java features like records, sealed classes.
+            Interview Q: "Why set both source and target to same version?"
+            Answer: Source tells compiler what Java syntax to accept.
+                    Target tells compiler what JVM version to target.
+                    Mismatch can cause "class file version" runtime errors.
+        -->
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+
+        <!--
+            File Encoding
+            Prevents "unmappable character" warnings during compilation.
+            Industry standard: always use UTF-8.
+            If removed → Build may show encoding warnings; special characters
+                         in strings/comments may cause compilation issues on
+                         different OS (especially Windows vs Linux on Jenkins).
+            Real-world: Jenkins runs on Linux, dev machine on Windows.
+                        Different default encodings → "works on my machine" bug.
+                        This property FIXES that cross-platform issue.
+        -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!--
+            Version Properties — DRY Principle
+            Define versions as properties → change in one place.
+            If JUnit needs update: change here, not in 3 different places.
+        -->
+        <junit.version>5.10.1</junit.version>
+        <maven.surefire.version>3.2.2</maven.surefire.version>
+    </properties>
+
+    <!--
+        =========================================================
+        DEPENDENCIES SECTION
+        =========================================================
+        Libraries your project needs.
+        Maven downloads them from Maven Central Repository (internet).
+        Cached locally in: ~/.m2/repository/
+        Jenkins also caches them to speed up builds.
+        Interview Q: "Where does Maven download dependencies from?"
+        Answer: Maven Central Repository (repo1.maven.org) by default.
+                Companies use private repos like Nexus or Artifactory.
+    -->
+    <dependencies>
+
+        <!--
+            =====================================================
+            DEPENDENCY 1: JUnit 5 API
+            =====================================================
+            JUnit = Java Unit Testing Framework
+            Version 5 = Jupiter (modern, Java 8+ features)
+            Why JUnit?
+            - Write automated tests for every method
+            - Jenkins runs these tests on EVERY code push
+            - If ANY test fails → pipeline stops → no deployment
+            This is the QUALITY GATE of your CI/CD pipeline.
+
+            Interview Q: "What is the difference between JUnit 4 and JUnit 5?"
+            Answer:
+              JUnit 4: Single JAR, uses @RunWith for extensions
+              JUnit 5: 3 modules (Platform + Jupiter + Vintage),
+                       uses @ExtendWith, supports Java 8+ features,
+                       better parameterized tests, better exception testing.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+            <!--
+                SCOPE: test
+                This dependency is ONLY available during the test phase.
+                It will NOT be included in the final JAR file.
+                This keeps your production JAR small and clean.
+                Scopes: compile(default), test, provided, runtime, system
+                Interview Q: "What is Maven scope 'test'?"
+                Answer: Dependency only available during compile and run of
+                        tests. Not included in final artifact. Reduces
+                        production JAR size. Prevents test frameworks from
+                        being accidentally used in production code.
+            -->
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            JUnit 5 Engine
+            The "engine" that actually RUNS your JUnit 5 tests.
+            API = what you write tests WITH
+            Engine = what actually EXECUTES those tests
+            Think of it like: API is the steering wheel, Engine is the motor.
+            Without engine → tests compile but won't run.
+            Without API → you can't even write @Test annotations.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            JUnit 5 Params
+            Enables @ParameterizedTest — run same test with multiple inputs.
+            Example: Test grade calculation with 10 different score values
+                     using ONE test method instead of 10 separate methods.
+            Interview Q: "What is a parameterized test?"
+            Answer: A test that runs multiple times with different input data,
+                    reducing code duplication and improving test coverage.
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!--
+        =========================================================
+        BUILD SECTION
+        =========================================================
+        Configures HOW Maven builds your project.
+        Plugins extend Maven's capabilities.
+        Interview Q: "What is the difference between dependency and plugin?"
+        Answer: Dependency → library your APPLICATION uses at runtime/test
+                Plugin → tool that Maven uses DURING the build process
+                Example: JUnit is a dependency (your tests use it)
+                         Surefire is a plugin (Maven uses it to RUN tests)
+    -->
+    <build>
+        <plugins>
+
+            <!--
+                =====================================================
+                PLUGIN 1: Maven Surefire Plugin
+                =====================================================
+                PURPOSE: Runs your JUnit tests during the "test" phase
+                Without this properly configured → JUnit 5 tests WON'T run!
+                (Maven's built-in test runner only supports JUnit 4 by default)
+
+                This is CRITICAL for Jenkins CI/CD:
+                Jenkins runs "mvn test" → Surefire runs all JUnit 5 tests
+                → If any test fails → Surefire returns non-zero exit code
+                → Jenkins detects failure → Pipeline STOPS → No deployment
+
+                Interview Q: "What is the Surefire plugin?"
+                Answer: Maven plugin responsible for running unit tests during
+                        the test phase. Generates XML test reports that Jenkins
+                        can parse and display in the build dashboard.
+
+                Common Mistake: Using JUnit 5 without configuring Surefire 3.x
+                Result: Tests are silently SKIPPED, zero tests run, build passes
+                        even though you have failing tests! Very dangerous.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.version}</version>
+            </plugin>
+
+            <!--
+                =====================================================
+                PLUGIN 2: Maven Compiler Plugin
+                =====================================================
+                PURPOSE: Controls how Java source code is compiled
+                Enforces Java 17 syntax and features.
+                Without explicit version → old compiler plugin may be used
+                → Modern Java features (records, text blocks) may fail to compile.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>17</source>
+                    <target>17</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!--
+                =====================================================
+                PLUGIN 3: Maven JAR Plugin
+                =====================================================
+                PURPOSE: Creates the executable JAR file
+                The "mainClass" configuration tells Java which class to run
+                when someone executes: java -jar student-result-cicd-1.0.jar
+
+                Interview Q: "What is a fat JAR / uber JAR?"
+                Answer: A JAR that includes ALL dependencies inside it.
+                        The maven-assembly-plugin or maven-shade-plugin creates it.
+                        Our app has no runtime deps, so regular JAR is fine.
+
+                CRITICAL: Without mainClass → running the JAR gives error:
+                "no main manifest attribute, in student-result-cicd.jar"
+                This would break our Docker container!
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <!--
+                                Main Class
+                                Full package path to the class with main() method.
+                                This gets written into META-INF/MANIFEST.MF inside the JAR.
+                                Docker's CMD ["java", "-jar", "app.jar"] needs this.
+                            -->
+                            <mainClass>com.example.Main</mainClass>
+                        </manifest>
+                    </archive>
+                    <!--
+                        Final Name of the JAR
+                        Without this → JAR is named: student-result-cicd-1.0-SNAPSHOT.jar
+                        With this → JAR is named: student-result-cicd.jar
+                        Consistent name = Dockerfile never needs updating when version changes.
+                        Industry Best Practice: Use a fixed JAR name for CI/CD pipelines.
+                    -->
+                    <finalName>student-result-cicd</finalName>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
