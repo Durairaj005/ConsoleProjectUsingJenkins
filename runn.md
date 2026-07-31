@@ -46,7 +46,13 @@ mvn compile
 
 ### Step 3 — Run the Application
 
+```powershell
+# PowerShell (VS Code terminal on Windows)
+mvn exec:java "-Dexec.mainClass=com.example.Main"
+```
+
 ```bash
+# Bash / Linux / Git Bash
 mvn exec:java -Dexec.mainClass="com.example.Main"
 ```
 
@@ -68,17 +74,21 @@ mvn test
 
 ### Run a Specific Test Class
 
-```bash
-# Run only GradeCalculatorTest
-mvn -Dtest=GradeCalculatorTest test
+```powershell
+# PowerShell (Windows)
+mvn "-Dtest=GradeCalculatorTest" test
+mvn "-Dtest=ResultServiceTest" test
+```
 
-# Run only ResultServiceTest
+```bash
+# Bash / Git Bash
+mvn -Dtest=GradeCalculatorTest test
 mvn -Dtest=ResultServiceTest test
 ```
 
 ### Run Tests with Detailed Output
 
-```bash
+```powershell
 mvn test -e
 ```
 
@@ -107,9 +117,11 @@ Press **Ctrl + `** (backtick) to open the integrated terminal.
 
 ### Step 4 — Run the Project
 
+> ⚠️ **PowerShell Note:** Wrap `-D` arguments in quotes — PowerShell treats `-D` as a flag separator!
+
 ```powershell
 mvn compile
-mvn exec:java -Dexec.mainClass="com.example.Main"
+mvn exec:java "-Dexec.mainClass=com.example.Main"
 ```
 
 ### Step 5 — Use the ▶ Run Button *(after installing extensions)*
